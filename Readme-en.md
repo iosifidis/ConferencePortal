@@ -1,6 +1,11 @@
 # Conference Captive Portal & Linktree (Banana Pi BPI-Leaf-S3)
 
+![Banana Pi BPI-Leaf-S3](bpi_leaf_s3_banner.jpg)
+
 An all-in-one, standalone **Captive Portal** and **Linktree Hub** for conferences, workshops, and events, built for the **Banana Pi BPI-Leaf-S3 (ESP32-S3)**.
+
+> **What is the Banana Pi BPI-Leaf-S3?**  
+> It is a compact, low-power microcontroller development board powered by the **ESP32-S3** (Dual-Core 240 MHz), featuring built-in **Wi-Fi / Bluetooth LE**, **USB-C**, **8 MB Flash**, **2 MB PSRAM**, and an onboard **RGB NeoPixel LED**. Because it can be powered by any standard USB port or power bank, it works great as a portable, standalone Wi-Fi onboarding hub at event venues.
 
 It runs with **zero external libraries** (using only the official ESP32 Arduino Core) and requires no internet connection to serve the welcome page, 1-tap Wi-Fi password copy, Linktree buttons, live announcement banner, and admin analytics dashboard.
 
