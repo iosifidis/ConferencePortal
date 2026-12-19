@@ -28,14 +28,19 @@ static const int   MAX_LINKS       = 6;
 // ============================================================
 struct PortalConfig {
   String title;
+  String titleEn;
   String subtitle;
+  String subtitleEn;
   String offlineInfo;
+  String offlineInfoEn;
   bool   bannerOn;
   String bannerType; // "info", "success", "warn", "alert"
   String bannerText;
+  String bannerTextEn;
   String confWifiSsid;
   String confWifiPass;
   String linkLabel[MAX_LINKS];
+  String linkLabelEn[MAX_LINKS];
   String linkUrl[MAX_LINKS];
 };
 
@@ -97,17 +102,26 @@ String jsonEscape(const String& s) {
   return out;
 }
 
+String pickLang(bool isEn, const String& el, const String& en) {
+  if (isEn && en.length() > 0) return en;
+  return el;
+}
+
 void loadState() {
   prefs.begin("confportal", false);
 
-  cfg.title        = prefs.getString("title", "Tech Conference 2026");
-  cfg.subtitle     = prefs.getString("subtitle", "Καλώς ήρθατε! Συνδεθείτε στο Wi-Fi & δείτε το πρόγραμμα.");
-  cfg.offlineInfo  = prefs.getString("info_text", "Γραμματεία: Ισόγειο • Πρώτες Βοήθειες: Αίθουσα B");
-  cfg.bannerOn     = prefs.getBool("ban_on", true);
-  cfg.bannerType   = prefs.getString("ban_type", "info");
-  cfg.bannerText   = prefs.getString("ban_text", "☕ Coffee Break στις 11:30 στο φουαγιέ!");
-  cfg.confWifiSsid = prefs.getString("cw_ssid", "Conference-Main-5G");
-  cfg.confWifiPass = prefs.getString("cw_pass", "SuperSecretConf2026!");
+  cfg.title         = prefs.getString("title", "Tech Conference 2026");
+  cfg.titleEn       = prefs.getString("title_en", "Tech Conference 2026");
+  cfg.subtitle      = prefs.getString("subtitle", "Καλώς ήρθατε! Συνδεθείτε στο Wi-Fi & δείτε το πρόγραμμα.");
+  cfg.subtitleEn    = prefs.getString("sub_en", "Welcome! Connect to Wi-Fi & explore the schedule.");
+  cfg.offlineInfo   = prefs.getString("info_text", "Γραμματεία: Ισόγειο • Πρώτες Βοήθειες: Αίθουσα B");
+  cfg.offlineInfoEn = prefs.getString("info_en", "Registration Desk: Ground Floor • First Aid: Room B");
+  cfg.bannerOn      = prefs.getBool("ban_on", true);
+  cfg.bannerType    = prefs.getString("ban_type", "info");
+  cfg.bannerText    = prefs.getString("ban_text", "☕ Coffee Break στις 11:30 στο φουαγιέ!");
+  cfg.bannerTextEn  = prefs.getString("ban_en", "☕ Coffee Break at 11:30 in the lobby!");
+  cfg.confWifiSsid  = prefs.getString("cw_ssid", "Conference-Main-5G");
+  cfg.confWifiPass  = prefs.getString("cw_pass", "SuperSecretConf2026!");
 
   const char* defLabels[MAX_LINKS] = {
     "📅 Πρόγραμμα Συνεδρίου",
@@ -115,6 +129,14 @@ void loadState() {
     "🗺️ Χάρτης Αιθουσών",
     "📝 Φόρμα Αξιολόγησης",
     "🌐 Ιστοσελίδα Διοργάνωσης",
+    ""
+  };
+  const char* defLabelsEn[MAX_LINKS] = {
+    "📅 Conference Schedule",
+    "🎤 Speakers",
+    "🗺️ Venue Map",
+    "📝 Feedback Form",
+    "🌐 Event Website",
     ""
   };
   const char* defUrls[MAX_LINKS] = {
@@ -127,10 +149,12 @@ void loadState() {
   };
 
   for (int i = 0; i < MAX_LINKS; i++) {
-    String kl = "l" + String(i) + "_lbl";
-    String ku = "l" + String(i) + "_url";
-    cfg.linkLabel[i] = prefs.getString(kl.c_str(), defLabels[i]);
-    cfg.linkUrl[i]   = prefs.getString(ku.c_str(), defUrls[i]);
+    String kl  = "l" + String(i) + "_lbl";
+    String kle = "l" + String(i) + "_l_en";
+    String ku  = "l" + String(i) + "_url";
+    cfg.linkLabel[i]   = prefs.getString(kl.c_str(), defLabels[i]);
+    cfg.linkLabelEn[i] = prefs.getString(kle.c_str(), defLabelsEn[i]);
+    cfg.linkUrl[i]     = prefs.getString(ku.c_str(), defUrls[i]);
   }
 
   stats.views      = prefs.getUInt("st_views", 0);
@@ -143,18 +167,24 @@ void loadState() {
 
 void saveConfig() {
   prefs.putString("title", cfg.title);
+  prefs.putString("title_en", cfg.titleEn);
   prefs.putString("subtitle", cfg.subtitle);
+  prefs.putString("sub_en", cfg.subtitleEn);
   prefs.putString("info_text", cfg.offlineInfo);
+  prefs.putString("info_en", cfg.offlineInfoEn);
   prefs.putBool("ban_on", cfg.bannerOn);
   prefs.putString("ban_type", cfg.bannerType);
   prefs.putString("ban_text", cfg.bannerText);
+  prefs.putString("ban_en", cfg.bannerTextEn);
   prefs.putString("cw_ssid", cfg.confWifiSsid);
   prefs.putString("cw_pass", cfg.confWifiPass);
 
   for (int i = 0; i < MAX_LINKS; i++) {
-    String kl = "l" + String(i) + "_lbl";
-    String ku = "l" + String(i) + "_url";
+    String kl  = "l" + String(i) + "_lbl";
+    String kle = "l" + String(i) + "_l_en";
+    String ku  = "l" + String(i) + "_url";
     prefs.putString(kl.c_str(), cfg.linkLabel[i]);
+    prefs.putString(kle.c_str(), cfg.linkLabelEn[i]);
     prefs.putString(ku.c_str(), cfg.linkUrl[i]);
   }
 }
@@ -171,6 +201,8 @@ bool checkAdminAuth() {
 //  ΔΗΜΟΣΙΑ ΣΕΛΙΔΑ ΥΠΟΔΟΧΗΣ (CAPTIVE PORTAL / LINKTREE)
 // ============================================================
 void handleRoot() {
+  bool isEn = (server.arg("lang") == "en");
+
   stats.views++;
   prefs.putUInt("st_views", stats.views);
   flashLedBlue();
@@ -180,14 +212,17 @@ void handleRoot() {
   else if (cfg.bannerType == "warn") bannerClass = "ban-warn";
   else if (cfg.bannerType == "alert") bannerClass = "ban-alert";
 
-  String html = F(
-    "<!DOCTYPE html><html lang='el'><head><meta charset='utf-8'>"
+  String html = "<!DOCTYPE html><html lang='" + String(isEn ? "en" : "el") + "'><head><meta charset='utf-8'>";
+  html += F(
     "<meta name='viewport' content='width=device-width,initial-scale=1'>"
     "<title>Conference Portal</title><style>"
     ":root{--bg:#0f172a;--card:#1e293b;--text:#f8fafc;--muted:#94a3b8;--accent:#38bdf8;--btn:#2563eb;}"
     "*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;}"
     "body{background:var(--bg);color:var(--text);min-height:100vh;display:flex;justify-content:center;padding:20px 14px;}"
     ".wrap{width:100%;max-width:460px;}"
+    ".lang-bar{display:flex;justify-content:flex-end;margin-bottom:10px;}"
+    ".lang-btn{text-decoration:none;background:var(--card);color:var(--text);border:1px solid #334155;padding:6px 12px;border-radius:999px;font-size:.82rem;font-weight:700;transition:.15s;}"
+    ".lang-btn:hover,.lang-btn:active{border-color:var(--accent);color:var(--accent);}"
     ".banner{padding:12px 14px;border-radius:12px;margin-bottom:16px;font-weight:600;font-size:.95rem;line-height:1.4;}"
     ".ban-info{background:#0369a1;color:#e0f2fe;border:1px solid #38bdf8;}"
     ".ban-success{background:#15803d;color:#dcfce7;border:1px solid #4ade80;}"
@@ -210,31 +245,49 @@ void handleRoot() {
     "</style></head><body><div class='wrap'>"
   );
 
-  if (cfg.bannerOn && cfg.bannerText.length() > 0) {
-    html += "<div class='banner " + bannerClass + "'>" + htmlEscape(cfg.bannerText) + "</div>";
+  html += isEn
+    ? "<div class='lang-bar'><a class='lang-btn' href='/?lang=el'>🇬🇷 Ελληνικά</a></div>"
+    : "<div class='lang-bar'><a class='lang-btn' href='/?lang=en'>🇬🇧 English</a></div>";
+
+  String activeBanner = pickLang(isEn, cfg.bannerText, cfg.bannerTextEn);
+  if (cfg.bannerOn && activeBanner.length() > 0) {
+    html += "<div class='banner " + bannerClass + "'>" + htmlEscape(activeBanner) + "</div>";
   }
 
-  html += "<div class='hdr'><h1>" + htmlEscape(cfg.title) + "</h1><p>" + htmlEscape(cfg.subtitle) + "</p></div>";
+  String activeTitle = pickLang(isEn, cfg.title, cfg.titleEn);
+  String activeSub   = pickLang(isEn, cfg.subtitle, cfg.subtitleEn);
+  html += "<div class='hdr'><h1>" + htmlEscape(activeTitle) + "</h1><p>" + htmlEscape(activeSub) + "</p></div>";
 
   if (cfg.confWifiSsid.length() > 0) {
-    html += F("<div class='card'><div class='card-title'>📶 Κύριο Δίκτυο Wi-Fi Συνεδρίου</div>");
+    html += isEn
+      ? F("<div class='card'><div class='card-title'>📶 Main Conference Wi-Fi</div>")
+      : F("<div class='card'><div class='card-title'>📶 Κύριο Δίκτυο Wi-Fi Συνεδρίου</div>");
     html += "<div class='wifi-row'><div class='wifi-val'>SSID: <b>" + htmlEscape(cfg.confWifiSsid) + "</b></div></div>";
     html += "<div class='wifi-row'><div class='wifi-val' id='wpass'>" + htmlEscape(cfg.confWifiPass) + "</div>";
-    html += F("<button class='copy-btn' id='cbtn' onclick='copyPass()'>Αντιγραφή</button></div>");
-    html += F("<div class='hint'>1. Πατήστε <b>Αντιγραφή</b> &nbsp;2. Αλλάξτε Wi-Fi στο παραπάνω δίκτυο &nbsp;3. Κάντε επικόλληση του κωδικού.</div></div>");
+    html += isEn
+      ? F("<button class='copy-btn' id='cbtn' onclick='copyPass()'>Copy</button></div>")
+      : F("<button class='copy-btn' id='cbtn' onclick='copyPass()'>Αντιγραφή</button></div>");
+    html += isEn
+      ? F("<div class='hint'>1. Tap <b>Copy</b> &nbsp;2. Switch Wi-Fi to the network above &nbsp;3. Paste the password.</div></div>")
+      : F("<div class='hint'>1. Πατήστε <b>Αντιγραφή</b> &nbsp;2. Αλλάξτε Wi-Fi στο παραπάνω δίκτυο &nbsp;3. Κάντε επικόλληση του κωδικού.</div></div>");
   }
 
   html += "<div class='links'>";
   for (int i = 0; i < MAX_LINKS; i++) {
-    if (cfg.linkLabel[i].length() > 0 && cfg.linkUrl[i].length() > 0) {
-      html += "<a class='link-btn' href='" + htmlEscape(cfg.linkUrl[i]) + "' target='_blank' rel='noopener' onclick='hitLink(" + String(i) + ")'>" + htmlEscape(cfg.linkLabel[i]) + "</a>";
+    String lbl = pickLang(isEn, cfg.linkLabel[i], cfg.linkLabelEn[i]);
+    if (lbl.length() > 0 && cfg.linkUrl[i].length() > 0) {
+      html += "<a class='link-btn' href='" + htmlEscape(cfg.linkUrl[i]) + "' target='_blank' rel='noopener' onclick='hitLink(" + String(i) + ")'>" + htmlEscape(lbl) + "</a>";
     }
   }
   html += "</div>";
 
-  if (cfg.offlineInfo.length() > 0) {
-    html += "<div class='info-box'>" + htmlEscape(cfg.offlineInfo) + "</div>";
+  String activeInfo = pickLang(isEn, cfg.offlineInfo, cfg.offlineInfoEn);
+  if (activeInfo.length() > 0) {
+    html += "<div class='info-box'>" + htmlEscape(activeInfo) + "</div>";
   }
+
+  String copyLabel   = isEn ? "Copy" : "Αντιγραφή";
+  String copiedLabel = isEn ? "Copied ✓" : "Αντιγράφηκε ✓";
 
   html += F(
     "<script>"
@@ -243,7 +296,9 @@ void handleRoot() {
     "function copyPass(){"
       "var p=document.getElementById('wpass').innerText;"
       "var b=document.getElementById('cbtn');"
-      "var done=function(){b.innerText='Αντιγράφηκε ✓';b.style.background='#38bdf8';hit('type=wifi_copy');setTimeout(function(){b.innerText='Αντιγραφή';b.style.background='#10b981';},2500);};"
+  );
+  html += "var done=function(){b.innerText='" + copiedLabel + "';b.style.background='#38bdf8';hit('type=wifi_copy');setTimeout(function(){b.innerText='" + copyLabel + "';b.style.background='#10b981';},2500);};";
+  html += F(
       "if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(p).then(done).catch(function(){fallbackCopy(p,done);});}"
       "else{fallbackCopy(p,done);}"
     "}"
@@ -284,13 +339,19 @@ void handleHit() {
 void handleAdmin() {
   if (!checkAdminAuth()) return;
 
-  String html = F(
-    "<!DOCTYPE html><html lang='el'><head><meta charset='utf-8'>"
+  bool isEn = (server.arg("lang") == "en");
+  String langQuery = isEn ? "?lang=en" : "";
+
+  String html = "<!DOCTYPE html><html lang='" + String(isEn ? "en" : "el") + "'><head><meta charset='utf-8'>";
+  html += F(
     "<meta name='viewport' content='width=device-width,initial-scale=1'>"
-    "<title>Διαχείριση Portal</title><style>"
+    "<title>Portal Admin</title><style>"
     "*{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;}"
     "body{background:#0f172a;color:#f8fafc;margin:0;padding:18px 14px;display:flex;justify-content:center;}"
     ".wrap{width:100%;max-width:640px;}"
+    ".top-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}"
+    ".lang-btn{text-decoration:none;background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:6px 12px;border-radius:999px;font-size:.82rem;font-weight:700;}"
+    ".lang-btn:hover{border-color:#38bdf8;color:#38bdf8;}"
     "h1{font-size:1.4rem;margin-bottom:4px;}"
     ".sub{color:#94a3b8;font-size:.9rem;margin-bottom:18px;}"
     ".card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;margin-bottom:16px;}"
@@ -302,6 +363,8 @@ void handleAdmin() {
     "label{display:block;font-size:.85rem;color:#cbd5e1;margin:10px 0 4px;font-weight:600;}"
     "input[type=text],select,textarea{width:100%;padding:9px 10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:.92rem;}"
     ".row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}"
+    ".row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}"
+    "@media(max-width:560px){.row,.row3{grid-template-columns:1fr;}}"
     ".btn{display:inline-block;padding:10px 16px;border-radius:10px;border:none;font-weight:700;cursor:pointer;text-decoration:none;font-size:.9rem;}"
     ".btn-primary{background:#2563eb;color:#fff;width:100%;margin-top:14px;}"
     ".btn-sec{background:#334155;color:#f8fafc;margin-right:6px;}"
@@ -310,10 +373,15 @@ void handleAdmin() {
     ".bar-bg{background:#0f172a;height:8px;border-radius:6px;overflow:hidden;margin-top:3px;}"
     ".bar-fill{background:#10b981;height:100%;}"
     ".actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}"
+    ".note{font-size:.8rem;color:#94a3b8;margin-top:4px;}"
     "</style></head><body><div class='wrap'>"
-    "<h1>⚙️ Πίνακας Ελέγχου Συνεδρίου</h1>"
-    "<div class='sub'><a href='/' style='color:#38bdf8'>← Προβολή Δημόσιας Σελίδας</a></div>"
   );
+
+  html += "<div class='top-bar'><h1>" + String(isEn ? "⚙️ Conference Control Panel" : "⚙️ Πίνακας Ελέγχου Συνεδρίου") + "</h1>";
+  html += isEn
+    ? "<a class='lang-btn' href='" + String(ADMIN_PATH) + "?lang=el'>🇬🇷 Ελληνικά</a></div>"
+    : "<a class='lang-btn' href='" + String(ADMIN_PATH) + "?lang=en'>🇬🇧 English</a></div>";
+  html += "<div class='sub'><a href='/" + langQuery + "' style='color:#38bdf8'>" + String(isEn ? "← View Public Portal" : "← Προβολή Δημόσιας Σελίδας") + "</a></div>";
 
   // Στατιστικά
   uint32_t maxClicks = 1;
@@ -321,16 +389,17 @@ void handleAdmin() {
     if (stats.linkClicks[i] > maxClicks) maxClicks = stats.linkClicks[i];
   }
 
-  html += "<div class='card'><h2>📊 Στατιστικά & Analytics</h2><div class='grid'>";
-  html += "<div class='stat'><b>" + String(stats.views) + "</b><span>Προβολές Portal</span></div>";
-  html += "<div class='stat'><b>" + String(stats.wifiCopies) + "</b><span>Αντιγραφές Wi-Fi</span></div>";
-  html += "<div class='stat'><b>" + String(WiFi.softAPgetStationNum()) + "</b><span>Συνδεδεμένοι Τώρα</span></div>";
+  html += "<div class='card'><h2>" + String(isEn ? "📊 Analytics & Stats" : "📊 Στατιστικά & Analytics") + "</h2><div class='grid'>";
+  html += "<div class='stat'><b>" + String(stats.views) + "</b><span>" + String(isEn ? "Portal Views" : "Προβολές Portal") + "</span></div>";
+  html += "<div class='stat'><b>" + String(stats.wifiCopies) + "</b><span>" + String(isEn ? "Wi-Fi Copies" : "Αντιγραφές Wi-Fi") + "</span></div>";
+  html += "<div class='stat'><b>" + String(WiFi.softAPgetStationNum()) + "</b><span>" + String(isEn ? "Connected Now" : "Συνδεδεμένοι Τώρα") + "</span></div>";
   html += "</div>";
 
   for (int i = 0; i < MAX_LINKS; i++) {
-    if (cfg.linkLabel[i].length() > 0) {
+    String lbl = pickLang(isEn, cfg.linkLabel[i], cfg.linkLabelEn[i]);
+    if (lbl.length() > 0) {
       int pct = (stats.linkClicks[i] * 100) / maxClicks;
-      html += "<div class='bar-wrap'><div>" + htmlEscape(cfg.linkLabel[i]) + ": <b>" + String(stats.linkClicks[i]) + "</b></div>";
+      html += "<div class='bar-wrap'><div>" + htmlEscape(lbl) + ": <b>" + String(stats.linkClicks[i]) + "</b></div>";
       html += "<div class='bar-bg'><div class='bar-fill' style='width:" + String(pct) + "%'></div></div></div>";
     }
   }
@@ -338,61 +407,73 @@ void handleAdmin() {
   html += "<div class='actions'>";
   html += "<a class='btn btn-sec' href='" + String(ADMIN_PATH) + "/export.csv'>⬇️ Export CSV</a>";
   html += "<a class='btn btn-sec' href='" + String(ADMIN_PATH) + "/export.json'>⬇️ Export JSON</a>";
-  html += "<form method='POST' action='" + String(ADMIN_PATH) + "/reset-stats' onsubmit='return confirm(\"Μηδενισμός στατιστικών;\")' style='display:inline'>";
+  html += "<form method='POST' action='" + String(ADMIN_PATH) + "/reset-stats" + langQuery + "' onsubmit='return confirm(\"" + String(isEn ? "Reset all stats?" : "Μηδενισμός στατιστικών;") + "\")' style='display:inline'>";
   html += "<button class='btn btn-danger' type='submit'>🗑️ Reset Stats</button></form></div></div>";
 
   // Φόρμα Ρυθμίσεων
-  html += "<form method='POST' action='" + String(ADMIN_PATH) + "/save'>";
+  html += "<form method='POST' action='" + String(ADMIN_PATH) + "/save" + langQuery + "'>";
 
-  html += "<div class='card'><h2>📢 Live Banner Ανακοινώσεων</h2>";
-  html += "<label><input type='checkbox' name='ban_on' value='1' " + String(cfg.bannerOn ? "checked" : "") + "> Εμφάνιση Banner στη σελίδα</label>";
-  html += "<label>Τύπος / Χρώμα</label><select name='ban_type'>";
-  html += "<option value='info'" + String(cfg.bannerType == "info" ? " selected" : "") + ">Μπλε (Πληροφορία)</option>";
-  html += "<option value='success'" + String(cfg.bannerType == "success" ? " selected" : "") + ">Πράσινο (Ενημέρωση / OK)</option>";
-  html += "<option value='warn'" + String(cfg.bannerType == "warn" ? " selected" : "") + ">Πορτοκαλί (Υπενθύμιση / Break)</option>";
-  html += "<option value='alert'" + String(cfg.bannerType == "alert" ? " selected" : "") + ">Κόκκινο (Επείγον / Αλλαγή Αίθουσας)</option>";
+  html += "<div class='card'><h2>" + String(isEn ? "📢 Live Announcement Banner" : "📢 Live Banner Ανακοινώσεων") + "</h2>";
+  html += "<label><input type='checkbox' name='ban_on' value='1' " + String(cfg.bannerOn ? "checked" : "") + "> " + String(isEn ? "Show Banner on portal" : "Εμφάνιση Banner στη σελίδα") + "</label>";
+  html += "<label>" + String(isEn ? "Type / Color" : "Τύπος / Χρώμα") + "</label><select name='ban_type'>";
+  html += "<option value='info'" + String(cfg.bannerType == "info" ? " selected" : "") + ">" + String(isEn ? "Blue (Info)" : "Μπλε (Πληροφορία)") + "</option>";
+  html += "<option value='success'" + String(cfg.bannerType == "success" ? " selected" : "") + ">" + String(isEn ? "Green (Update / OK)" : "Πράσινο (Ενημέρωση / OK)") + "</option>";
+  html += "<option value='warn'" + String(cfg.bannerType == "warn" ? " selected" : "") + ">" + String(isEn ? "Orange (Reminder / Break)" : "Πορτοκαλί (Υπενθύμιση / Break)") + "</option>";
+  html += "<option value='alert'" + String(cfg.bannerType == "alert" ? " selected" : "") + ">" + String(isEn ? "Red (Urgent / Room Change)" : "Κόκκινο (Επείγον / Αλλαγή Αίθουσας)") + "</option>";
   html += "</select>";
-  html += "<label>Κείμενο Banner</label><input type='text' name='ban_text' value='" + htmlEscape(cfg.bannerText) + "'></div>";
+  html += "<div class='row'><div><label>" + String(isEn ? "Banner Text (EL)" : "Κείμενο Banner (EL)") + "</label><input type='text' name='ban_text' value='" + htmlEscape(cfg.bannerText) + "'></div>";
+  html += "<div><label>" + String(isEn ? "Banner Text (EN)" : "Κείμενο Banner (EN)") + "</label><input type='text' name='ban_en' value='" + htmlEscape(cfg.bannerTextEn) + "'></div></div></div>";
 
-  html += "<div class='card'><h2>📶 Κύριο Wi-Fi Συνεδρίου (1-Tap Copy)</h2>";
-  html += "<div class='row'><div><label>Όνομα Δικτύου (SSID)</label><input type='text' name='cw_ssid' value='" + htmlEscape(cfg.confWifiSsid) + "'></div>";
-  html += "<div><label>Κωδικός Wi-Fi</label><input type='text' name='cw_pass' value='" + htmlEscape(cfg.confWifiPass) + "'></div></div></div>";
+  html += "<div class='card'><h2>" + String(isEn ? "📶 Main Conference Wi-Fi (1-Tap Copy)" : "📶 Κύριο Wi-Fi Συνεδρίου (1-Tap Copy)") + "</h2>";
+  html += "<div class='row'><div><label>" + String(isEn ? "Network Name (SSID)" : "Όνομα Δικτύου (SSID)") + "</label><input type='text' name='cw_ssid' value='" + htmlEscape(cfg.confWifiSsid) + "'></div>";
+  html += "<div><label>" + String(isEn ? "Wi-Fi Password" : "Κωδικός Wi-Fi") + "</label><input type='text' name='cw_pass' value='" + htmlEscape(cfg.confWifiPass) + "'></div></div></div>";
 
-  html += "<div class='card'><h2>🔗 Κείμενα & Κουμπιά Linktree</h2>";
-  html += "<label>Τίτλος Συνεδρίου</label><input type='text' name='title' value='" + htmlEscape(cfg.title) + "'>";
-  html += "<label>Υπότιτλος</label><input type='text' name='subtitle' value='" + htmlEscape(cfg.subtitle) + "'>";
-  html += "<label>Offline Πληροφορίες (κάτω μέρος)</label><input type='text' name='info_text' value='" + htmlEscape(cfg.offlineInfo) + "'>";
+  html += "<div class='card'><h2>" + String(isEn ? "🔗 Text & Linktree Buttons (EL / EN)" : "🔗 Κείμενα & Κουμπιά Linktree (EL / EN)") + "</h2>";
+  html += "<div class='note'>" + String(isEn ? "If an English field is left blank, the Greek text is shown as fallback." : "Αν κάποιο αγγλικό πεδίο μείνει κενό, εμφανίζεται αυτόματα το ελληνικό.") + "</div>";
+  html += "<div class='row'><div><label>" + String(isEn ? "Conference Title (EL)" : "Τίτλος Συνεδρίου (EL)") + "</label><input type='text' name='title' value='" + htmlEscape(cfg.title) + "'></div>";
+  html += "<div><label>" + String(isEn ? "Conference Title (EN)" : "Τίτλος Συνεδρίου (EN)") + "</label><input type='text' name='title_en' value='" + htmlEscape(cfg.titleEn) + "'></div></div>";
+  html += "<div class='row'><div><label>" + String(isEn ? "Subtitle (EL)" : "Υπότιτλος (EL)") + "</label><input type='text' name='subtitle' value='" + htmlEscape(cfg.subtitle) + "'></div>";
+  html += "<div><label>" + String(isEn ? "Subtitle (EN)" : "Υπότιτλος (EN)") + "</label><input type='text' name='sub_en' value='" + htmlEscape(cfg.subtitleEn) + "'></div></div>";
+  html += "<div class='row'><div><label>" + String(isEn ? "Offline Info (EL)" : "Offline Πληροφορίες (EL)") + "</label><input type='text' name='info_text' value='" + htmlEscape(cfg.offlineInfo) + "'></div>";
+  html += "<div><label>" + String(isEn ? "Offline Info (EN)" : "Offline Πληροφορίες (EN)") + "</label><input type='text' name='info_en' value='" + htmlEscape(cfg.offlineInfoEn) + "'></div></div>";
 
   for (int i = 0; i < MAX_LINKS; i++) {
-    html += "<label>Κουμπί #" + String(i + 1) + " (αφήστε κενό για απόκρυψη)</label><div class='row'>";
-    html += "<input type='text' placeholder='Τίτλος κουμπιού' name='l" + String(i) + "_lbl' value='" + htmlEscape(cfg.linkLabel[i]) + "'>";
+    html += "<label>" + String(isEn ? "Button #" : "Κουμπί #") + String(i + 1) + String(isEn ? " (leave blank to hide)" : " (αφήστε κενό για απόκρυψη)") + "</label><div class='row3'>";
+    html += "<input type='text' placeholder='EL Label' name='l" + String(i) + "_lbl' value='" + htmlEscape(cfg.linkLabel[i]) + "'>";
+    html += "<input type='text' placeholder='EN Label' name='l" + String(i) + "_l_en' value='" + htmlEscape(cfg.linkLabelEn[i]) + "'>";
     html += "<input type='text' placeholder='https://...' name='l" + String(i) + "_url' value='" + htmlEscape(cfg.linkUrl[i]) + "'>";
     html += "</div>";
   }
 
-  html += "<button class='btn btn-primary' type='submit'>💾 Αποθήκευση Αλλαγών</button></div></form></div></body></html>";
+  html += "<button class='btn btn-primary' type='submit'>" + String(isEn ? "💾 Save Changes" : "💾 Αποθήκευση Αλλαγών") + "</button></div></form></div></body></html>";
   server.send(200, "text/html; charset=utf-8", html);
 }
 
 void handleAdminSave() {
   if (!checkAdminAuth()) return;
 
-  cfg.bannerOn     = server.hasArg("ban_on");
-  cfg.bannerType   = server.arg("ban_type");
-  cfg.bannerText   = server.arg("ban_text");
-  cfg.confWifiSsid = server.arg("cw_ssid");
-  cfg.confWifiPass = server.arg("cw_pass");
-  cfg.title        = server.arg("title");
-  cfg.subtitle     = server.arg("subtitle");
-  cfg.offlineInfo  = server.arg("info_text");
+  cfg.bannerOn      = server.hasArg("ban_on");
+  cfg.bannerType    = server.arg("ban_type");
+  cfg.bannerText    = server.arg("ban_text");
+  cfg.bannerTextEn  = server.arg("ban_en");
+  cfg.confWifiSsid  = server.arg("cw_ssid");
+  cfg.confWifiPass  = server.arg("cw_pass");
+  cfg.title         = server.arg("title");
+  cfg.titleEn       = server.arg("title_en");
+  cfg.subtitle      = server.arg("subtitle");
+  cfg.subtitleEn    = server.arg("sub_en");
+  cfg.offlineInfo   = server.arg("info_text");
+  cfg.offlineInfoEn = server.arg("info_en");
 
   for (int i = 0; i < MAX_LINKS; i++) {
-    cfg.linkLabel[i] = server.arg("l" + String(i) + "_lbl");
-    cfg.linkUrl[i]   = server.arg("l" + String(i) + "_url");
+    cfg.linkLabel[i]   = server.arg("l" + String(i) + "_lbl");
+    cfg.linkLabelEn[i] = server.arg("l" + String(i) + "_l_en");
+    cfg.linkUrl[i]     = server.arg("l" + String(i) + "_url");
   }
 
   saveConfig();
-  server.sendHeader("Location", ADMIN_PATH);
+  String redir = String(ADMIN_PATH) + (server.arg("lang") == "en" ? "?lang=en" : "");
+  server.sendHeader("Location", redir);
   server.send(303, "text/plain", "Saved");
 }
 
@@ -409,7 +490,8 @@ void handleResetStats() {
     prefs.putUInt(ks.c_str(), 0);
   }
 
-  server.sendHeader("Location", ADMIN_PATH);
+  String redir = String(ADMIN_PATH) + (server.arg("lang") == "en" ? "?lang=en" : "");
+  server.sendHeader("Location", redir);
   server.send(303, "text/plain", "Reset");
 }
 

@@ -25,12 +25,12 @@ When a conference venue has a long or complex Wi-Fi password, attendees struggle
 
 1. Broadcasts an open (or optionally WPA2-protected) Wi-Fi network (`Conference-Welcome`).
 2. As soon as an attendee connects on their phone, the **Captive Portal** automatically pops up.
-3. Displays:
+3. Displays (with a one-tap **`🇬🇧 English` / `🇬🇷 Ελληνικά`** language toggle button at the top):
    - **Live Announcement Banner** (with color-coded severity).
    - **Main Conference Wi-Fi Card** with a **1-Tap Copy** button for the password.
    - **Up to 6 Linktree Buttons** (Schedule, Speakers, Venue Map, Feedback Form, etc.).
    - **Offline Info Box** (e.g., registration desk location, first aid room).
-4. Includes a password-protected hidden admin panel (`/pinakas`) where the organizer can edit all text, links, Wi-Fi credentials, and the live banner in real time, monitor **analytics**, and **export CSV / JSON** reports.
+4. Includes a password-protected hidden admin panel (`/pinakas`, also bilingual EL/EN) where the organizer can edit both Greek and English text, links, Wi-Fi credentials, and the live banner in real time, monitor **analytics**, and **export CSV / JSON** reports.
 
 ### Screenshots
 
@@ -156,8 +156,8 @@ When complete, `esptool` resets the board and the NeoPixel LED turns **green**.
   - Toggle visibility on/off, pick color (`info`, `success`, `warn`, `alert`), and update the banner message in real time.
 - **Main Conference Wi-Fi:**
   - Edit the venue SSID and password (leave SSID empty to hide the Wi-Fi card).
-- **Portal Text & Linktree Buttons:**
-  - Edit Conference Title, Subtitle, Offline Info text, and up to 6 Linktree buttons (leave a button's label or URL blank to hide it).
+- **Portal Text & Linktree Buttons (EL / EN):**
+  - Edit Conference Title, Subtitle, Offline Info text, Live Banner, and up to 6 Linktree buttons in both Greek (`EL`) and English (`EN`). Leaving an English field blank automatically falls back to the Greek text, and leaving a button's label or URL blank hides it.
 
 ### 3. Printed QR Code Tip
 Print a Wi-Fi QR code on registration desks or badges so attendees can join with a single scan:
