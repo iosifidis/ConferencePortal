@@ -27,6 +27,12 @@ When a conference venue has a long or complex Wi-Fi password, attendees struggle
    - **Offline Info Box** (e.g., registration desk location, first aid room).
 4. Includes a password-protected hidden admin panel (`/pinakas`) where the organizer can edit all text, links, Wi-Fi credentials, and the live banner in real time, monitor **analytics**, and **export CSV / JSON** reports.
 
+### Screenshots
+
+| Attendee View (Captive Portal) | Admin Dashboard (`/pinakas`) |
+| :---: | :---: |
+| ![Captive Portal](captive-portal.png) | ![Admin Panel](captive-portal-admin.png) |
+
 ### Technical Specifications
 - **Board:** Banana Pi BPI-Leaf-S3 (ESP32-S3, Dual-Core 240 MHz, 8 MB Flash, 2 MB PSRAM)
 - **Libraries:** `WiFi.h`, `WebServer.h`, `DNSServer.h`, `Preferences.h` (all built into `esp32:esp32`)
@@ -99,12 +105,12 @@ If `/dev/ttyACM0` does not appear or returns `Permission denied`:
 
 ### Step 5: Compile the Sketch
 ```bash
-~/.local/bin/arduino-cli compile --fqbn esp32:esp32:bpi_leaf_s3 ConferencePortal
+~/.local/bin/arduino-cli compile --fqbn esp32:esp32:bpi_leaf_s3 code/ConferencePortal
 ```
 
 ### Step 6: Upload Firmware (and Bootloader Mode)
 ```bash
-~/.local/bin/arduino-cli upload -p /dev/ttyACM0 --fqbn esp32:esp32:bpi_leaf_s3 ConferencePortal
+~/.local/bin/arduino-cli upload -p /dev/ttyACM0 --fqbn esp32:esp32:bpi_leaf_s3 code/ConferencePortal
 ```
 
 #### Troubleshooting: `Failed to connect to ESP32-S3: No serial data received`
@@ -158,7 +164,7 @@ WIFI:T:nopass;S:Conference-Welcome;;
 
 ## Code Configuration
 
-Before uploading, you can customize the hardcoded defaults at the top of `ConferencePortal/ConferencePortal.ino`:
+Before uploading, you can customize the hardcoded defaults at the top of `code/ConferencePortal/ConferencePortal.ino`:
 
 | Constant | Default | Purpose |
 |---|---|---|

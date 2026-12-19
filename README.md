@@ -19,6 +19,12 @@
    - **Offline Πληροφορίες** (π.χ. γραμματεία, πρώτες βοήθειες, αίθουσες).
 4. Διαθέτει κρυφή σελίδα διαχείρισης (`/pinakas`) προστατευμένη με κωδικό, όπου ο διοργανωτής αλλάζει live τα κείμενα, τα links και το banner, βλέπει **στατιστικά & analytics** και κάνει **Export σε CSV / JSON**.
 
+### Στιγμιότυπα Οθόνης
+
+| Σελίδα Επισκέπτη (Captive Portal) | Πίνακας Διαχείρισης (`/pinakas`) |
+| :---: | :---: |
+| ![Captive Portal](captive-portal.png) | ![Admin Panel](captive-portal-admin.png) |
+
 ---
 
 ## Τεχνικές Προδιαγραφές & Αρχιτεκτονική
@@ -104,10 +110,10 @@ BPI-Leaf-S3                                 esp32:esp32:bpi_leaf_s3
      ```
 
 ### Βήμα 5: Compile του κώδικα
-Μετακινήσου στον φάκελο του project (ή δώσε τη διαδρομή του φακέλου `ConferencePortal`) και εκτέλεσε compile:
+Μετακινήσου στον φάκελο του project (ή δώσε τη διαδρομή του φακέλου `code/ConferencePortal`) και εκτέλεσε compile:
 
 ```bash
-~/.local/bin/arduino-cli compile --fqbn esp32:esp32:bpi_leaf_s3 ConferencePortal
+~/.local/bin/arduino-cli compile --fqbn esp32:esp32:bpi_leaf_s3 code/ConferencePortal
 ```
 
 Επιτυχής έξοδος:
@@ -120,7 +126,7 @@ Global variables use 81196 bytes (24%) of dynamic memory, leaving 246484 bytes f
 Εκτέλεσε το upload στη θύρα `/dev/ttyACM0`:
 
 ```bash
-~/.local/bin/arduino-cli upload -p /dev/ttyACM0 --fqbn esp32:esp32:bpi_leaf_s3 ConferencePortal
+~/.local/bin/arduino-cli upload -p /dev/ttyACM0 --fqbn esp32:esp32:bpi_leaf_s3 code/ConferencePortal
 ```
 
 #### Αν εμφανιστεί σφάλμα σύνδεσης (`Failed to connect to ESP32-S3: No serial data received`)
@@ -137,7 +143,7 @@ Global variables use 81196 bytes (24%) of dynamic memory, leaving 246484 bytes f
 
 ## Αρχικές Ρυθμίσεις Κώδικα (πριν το Upload)
 
-Στο αρχείο `ConferencePortal/ConferencePortal.ino` μπορείς να προσαρμόσεις τα βασικά στοιχεία πρόσβασης:
+Στο αρχείο `code/ConferencePortal/ConferencePortal.ino` μπορείς να προσαρμόσεις τα βασικά στοιχεία πρόσβασης:
 
 ```cpp
 static const char* PORTAL_AP_SSID  = "Conference-Welcome"; // Το Wi-Fi που εκπέμπει το BPI-Leaf-S3

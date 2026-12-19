@@ -18,7 +18,7 @@
 - Ένα απλό κουμπί `GR | EN` στην κορυφή της σελίδας υποδοχής για διεθνή συνέδρια, με αποθήκευση δίγλωσσων τίτλων/υποτίτλων στο `Preferences` ή σε JSON στο `LittleFS`.
 
 ### Δ. Μεταφορά HTML/CSS/JS στο `LittleFS`
-- Αυτή τη στιγμή το HTML βρίσκεται inline μέσα στο `ConferencePortal.ino`.
+- Αυτή τη στιγμή το HTML βρίσκεται inline μέσα στο `code/ConferencePortal/ConferencePortal.ino`.
 - Αν το UI μεγαλώσει (π.χ. offline πρόγραμμα με tabs ανά αίθουσα, αναζήτηση ομιλητών, χάρτης SVG), συμφέρει να μεταφερθεί σε στατικά αρχεία `.html.gz`, `.css.gz`, `.js.gz` μέσα στο **LittleFS** (διαθέτει 8 MB Flash!).
 
 ---
